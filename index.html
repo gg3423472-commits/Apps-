@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi caja de apps</title>
+<meta name="claude:search" content="Once miniapps para el móvil en un menú: ruleta, divisor de gastos, ideas, mazmorras, Snake, duelo de cartas, lista de la compra, rastreador de hábitos, temporizador con mascota, juego de pesca y juego de memoria.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;background:#182238;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:#182238;color:#f2f5ff;font-family:system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:14px;box-sizing:border-box}
+*{box-sizing:border-box}
+input,button{font:600 1rem system-ui,sans-serif;padding:11px;border:0;border-radius:10px;margin:3px 0}
+input{width:100%;background:#fff;color:#182238}
+button{background:#ffc857;color:#182238;width:100%;touch-action:manipulation}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+nav button{font-size:1.5rem;background:#2d3b60}
+nav button[aria-current=true]{background:#ffc857}
+.fila{display:grid;grid-template-columns:1fr auto;gap:6px}
+.fila button{width:auto}
+.fila .item{width:100%;text-align:left;background:#2d3b60;color:#f2f5ff}
+.grande{font-size:5rem;margin:8px}
+#cartas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#cartas button{font-size:2rem;height:72px;padding:0}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#182238">
+</head>
+<body>
+<main>
+<nav id="nav"></nav>
+<section id="extra"><iframe id="marco" title="App" style="width:100%;height:calc(100vh - 140px);min-height:520px;border:0;margin-top:8px"></iframe></section>
+<section><h1>Lista de la compra</h1><input id="ci" placeholder="Leche" aria-label="Producto"><button id="ca">Añadir</button><div id="cl"></div></section>
+<section><h1>Mis hábitos</h1><input id="hi" placeholder="Leer 10 minutos" aria-label="Hábito"><button id="ha">Añadir</button><div id="hl"></div></section>
+<section><h1>Pomodoro</h1><div class="grande" id="mas"></div><p id="ses"></p><div class="grande" id="reloj">25:00</div><button id="pb">Empezar</button></section>
+<section><h1>Pesca tranquila</h1><div class="grande" id="agua">🌊</div><p id="pm">Lanza y espera a que piquen.</p><button id="pe">Lanzar la caña</button><p id="col"></p></section>
+<section><h1>Memoria de monstruos</h1><p id="mm"></p><div id="cartas"></div><button id="mn">Nueva partida</button></section>
+<section><h1>Cuenta atrás</h1>
+<input id="an" placeholder="Mi cumpleaños" aria-label="Evento"><input id="af" type="date" aria-label="Fecha"><button id="aa">Añadir</button><div id="al"></div></section>
+<section><h1>Mi hucha</h1>
+<input id="mn2" placeholder="Qué quieres comprar" aria-label="Qué quieres comprar"><input id="mp" type="number" inputmode="decimal" placeholder="Precio en €" aria-label="Precio">
+<p id="mt" aria-live="polite"></p><progress id="mb" max="1" value="0" style="width:100%;height:24px"></progress>
+<input id="mc" type="number" inputmode="decimal" placeholder="Cantidad en €" aria-label="Cantidad"><div class="fila" style="grid-template-columns:1fr 1fr"><button id="ms">Sumar</button><button id="mr">Restar</button></div></section>
+<section><h1>Trivial</h1><p id="tm"></p><h2 id="tq"></h2><div id="to"></div></section>
+<section><h1>Mis gastos</h1>
+<input id="gq" placeholder="En qué has gastado" aria-label="Concepto"><input id="gc" type="number" inputmode="decimal" placeholder="Cantidad en €" aria-label="Cantidad"><button id="ga">Añadir gasto</button>
+<h2 id="gt" aria-live="polite"></h2><div id="gl"></div></section>
+<section><h1>Sorteador de equipos</h1><textarea id="s-n" rows="5" style="width:100%" placeholder="Un nombre por línea"></textarea><input id="s-e" type="number" min="2" value="2" aria-label="Número de equipos"><button id="s-b">Sortear</button><p id="s-r" style="white-space:pre-line"></p></section>
+<section><h1>Conversor</h1><select id="c-t" style="width:100%;padding:11px"></select><input id="c-v" type="number" inputmode="decimal" placeholder="Valor"><input id="c-c" type="number" inputmode="decimal" placeholder="Cuántos dólares es 1 €"><h2 id="c-r"></h2></section>
+<section><h1>Pelis y series</h1><input id="p-n" placeholder="Título"><button id="p-a">Añadir</button><div id="p-l"></div></section>
+<section><h1>Carrera infinita</h1><p id="r-p">Toca para saltar</p><canvas id="r-c" width="320" height="160" style="width:100%;background:#2d3b60;border-radius:10px;touch-action:none"></canvas><button id="r-b">Saltar / Empezar</button></section>
+<section><h1>Buscaminas</h1><p id="b-p"></p><div id="b-g" style="display:grid;grid-template-columns:repeat(9,1fr);gap:2px"></div><button id="b-f"></button><button id="b-n">Nueva partida</button></section>
+<section><h1>Ahorcado</h1><p id="a-f"></p><h2 id="a-w"></h2><div id="a-l" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px"></div><button id="a-n">Otra palabra</button></section>
+<section><h1>Piedra, papel o tijera</h1><p class="grande" id="j-v">❔</p><p id="j-m"></p><div id="j-o"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),azar=n=>Math.floor(Math.random()*n);
+const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem('caja-'+k))??d}catch(e){return d}};
+const guardar=(k,v)=>{try{localStorage.setItem('caja-'+k,JSON.stringify(v))}catch(e){}};
+const boton=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.className=c;return b};
+
+const secciones=[...document.querySelectorAll('section:not(#extra)')];
+const EXTRA=[["🎡", "Ruleta", "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>Ruleta de decisiones<\/title>\n<meta name=\"claude:search\" content=\"Ruleta de decisiones para el móvil. Escribes tus opciones, giras la rueda y sale una al azar. Sirve para elegir comida, juego o tarea.\">\n<link href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap\" rel=\"stylesheet\">\n<style>\n:root{box-sizing:border-box;color-scheme:light;--bg:#e9efff;--ink:#17204d;--card:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\n@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111838;--ink:#eef1ff;--card:#1d2754}}\n:root[data-theme=dark]{color-scheme:dark;--bg:#111838;--ink:#eef1ff;--card:#1d2754}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif}\nmain{max-width:420px;margin:auto;padding:20px;text-align:center}\nh1{font-size:2rem;margin:0 0 16px}\n.rueda{position:relative;width:100%}\ncanvas{width:100%;display:block;transition:transform 4s cubic-bezier(.12,.7,.1,1)}\n.flecha{position:absolute;top:-6px;left:50%;margin-left:-16px;border:16px solid transparent;border-top:32px solid var(--ink);z-index:1}\n#res{font-size:1.6rem;font-weight:800;min-height:2.4em;margin:12px 0}\nbutton{width:100%;font:800 1.3rem inherit;font-family:inherit;padding:16px;border:0;border-radius:40px;background:var(--ink);color:var(--bg)}\nbutton:disabled{opacity:.5}\nlabel{display:block;text-align:left;margin:20px 0 6px}\ntextarea{width:100%;font:500 1rem inherit;font-family:inherit;padding:12px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}\n@media(prefers-reduced-motion:reduce){canvas{transition:none}}\n<\/style>\n<\/head>\n<body>\n<main>\n<h1>Ruleta de decisiones<\/h1>\n<div class=\"rueda\"><div class=\"flecha\"><\/div><canvas id=\"c\" width=\"600\" height=\"600\" aria-label=\"Ruleta\"><\/canvas><\/div>\n<div id=\"res\" aria-live=\"polite\">Pulsa para girar<\/div>\n<button id=\"b\">Girar<\/button>\n<label for=\"t\">Tus opciones, una por línea<\/label>\n<textarea id=\"t\" rows=\"6\">Pizza\nTacos\nEnsalada\nSushi\nPasta<\/textarea>\n<\/main>\n<script>\nconst c=document.getElementById('c'),x=c.getContext('2d'),t=document.getElementById('t'),b=document.getElementById('b'),res=document.getElementById('res');\nconst colores=['#ffcf33','#ff6f61','#4fd1b5','#8fa8ff','#ff9fd0','#a6e35a'];\nlet giro=0;\ntry{const g=localStorage.getItem('opciones');if(g)t.value=g}catch(e){}\nconst opciones=()=>t.value.split('\\n').map(s=>s.trim()).filter(Boolean);\nfunction dibujar(){\n  const o=opciones(),n=o.length||1,a=2*Math.PI/n;\n  x.clearRect(0,0,600,600);\n  for(let i=0;i<n;i++){\n    x.beginPath();x.moveTo(300,300);x.arc(300,300,295,i*a,(i+1)*a);\n    x.fillStyle=colores[(i===n-1&&n%colores.length===1)?2:i%colores.length];x.fill();\n    x.save();x.translate(300,300);x.rotate((i+.5)*a);\n    x.fillStyle='#17204d';x.textAlign='right';x.textBaseline='middle';\n    x.font=`800 ${Math.max(16,Math.min(34,300/n+10))}px 'Bricolage Grotesque',sans-serif`;\n    x.fillText((o[i]||'').slice(0,16),275,0);x.restore();\n  }\n}\nt.oninput=()=>{dibujar();try{localStorage.setItem('opciones',t.value)}catch(e){}};\nb.onclick=()=>{\n  const o=opciones();\n  if(o.length<2){res.textContent='Escribe al menos dos opciones';return}\n  b.disabled=t.disabled=true;res.textContent='Girando…';\n  const i=Math.floor(Math.random()*o.length),a=360/o.length;\n  const destino=(270-(i+.5)*a+360)%360;\n  giro+=1800+((destino-giro%360)+360)%360;\n  c.style.transform=`rotate(${giro}deg)`;\n  setTimeout(()=>{res.textContent='Ha salido: '+o[i];b.disabled=t.disabled=false},matchMedia('(prefers-reduced-motion:reduce)').matches?0:4100);\n};\ndibujar();\ndocument.fonts&&document.fonts.ready.then(dibujar);\n<\/script>\n<\/body>\n<\/html>\n"], ["💶", "Divisor de gastos", "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Divisor de gastos<\/title>\n<meta name=\"theme-color\" content=\"#0f5c4d\">\n<style>\n:root{color-scheme:light dark;--bg:#eaf5f1;--ink:#10362e;--card:#fff;--ac:#0f5c4d;--on:#fff}\n@media(prefers-color-scheme:dark){:root{--bg:#0d211d;--ink:#e6f5f0;--card:#17342d;--ac:#6fdcc0;--on:#0d211d}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}\nmain{max-width:440px;margin:auto;padding:20px}\ninput,select,button{font:inherit;width:100%;padding:12px;margin:4px 0;border-radius:10px;border:2px solid var(--ac);background:var(--card);color:var(--ink)}\nbutton{background:var(--ac);color:var(--on);font-weight:700}\nul{list-style:none;padding:0}\nli{background:var(--card);padding:10px 12px;margin:6px 0;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}\nli button{width:auto;margin:0;padding:4px 10px}\n#aviso{min-height:1.4em}\n<\/style>\n<\/head>\n<body>\n<main>\n<h1>Divisor de gastos<\/h1>\n<label for=\"gente\">Personas, separadas por comas<\/label>\n<input id=\"gente\" placeholder=\"Ana, Luis, Marta\">\n<h2>Nuevo gasto<\/h2>\n<select id=\"quien\" aria-label=\"Quién pagó\"><\/select>\n<input id=\"que\" placeholder=\"Concepto\" aria-label=\"Concepto\">\n<input id=\"cuanto\" type=\"number\" inputmode=\"decimal\" step=\"0.01\" min=\"0.01\" placeholder=\"Importe en €\" aria-label=\"Importe\">\n<button id=\"add\">Añadir gasto<\/button>\n<div id=\"aviso\" aria-live=\"polite\"><\/div>\n<ul id=\"lista\"><\/ul>\n<h2>Quién debe a quién<\/h2>\n<ul id=\"cuentas\"><\/ul>\n<button id=\"reset\">Borrar todos los gastos<\/button>\n<\/main>\n<script>\nconst $=id=>document.getElementById(id);\nlet gastos=[],seguro=false;\ntry{const d=JSON.parse(localStorage.getItem('divisor'));if(d){$('gente').value=d.gente;gastos=d.gastos}}catch(e){}\nconst gente=()=>[...new Set($('gente').value.split(',').map(s=>s.trim()).filter(Boolean))];\nconst eur=c=>(c/100).toFixed(2).replace('.',',')+' €';\nfunction fila(ul,texto,borrar){\n  const li=document.createElement('li'),s=document.createElement('span');\n  s.textContent=texto;li.append(s);\n  if(borrar){const b=document.createElement('button');b.textContent='✕';b.ariaLabel='Borrar gasto';b.onclick=borrar;li.append(b)}\n  $(ul).append(li);\n}\nfunction pintar(){\n  const g=gente(),antes=$('quien').value;\n  $('quien').replaceChildren(...g.map(n=>new Option('Pagó '+n,n)));\n  if(g.includes(antes))$('quien').value=antes;\n  $('lista').replaceChildren();$('cuentas').replaceChildren();\n  const saldo={};g.forEach(n=>saldo[n]=0);\n  gastos.forEach((x,i)=>{\n    fila('lista',`${x.quien}: ${x.que||'Gasto'}, ${eur(x.c)}`,()=>{gastos.splice(i,1);pintar()});\n    const entre=x.entre,parte=Math.floor(x.c/entre.length),resto=x.c%entre.length;\n    saldo[x.quien]=(saldo[x.quien]||0)+x.c;\n    entre.forEach((n,k)=>saldo[n]=(saldo[n]||0)-parte-(k<resto?1:0));\n  });\n  const deben=[],cobran=[];\n  for(const [n,v] of Object.entries(saldo)){if(v<0)deben.push([n,-v]);if(v>0)cobran.push([n,v])}\n  let i=0,j=0;\n  while(i<deben.length&&j<cobran.length){\n    const p=Math.min(deben[i][1],cobran[j][1]);\n    fila('cuentas',`${deben[i][0]} paga ${eur(p)} a ${cobran[j][0]}`);\n    deben[i][1]-=p;cobran[j][1]-=p;\n    if(!deben[i][1])i++;if(!cobran[j][1])j++;\n  }\n  if(!$('cuentas').children.length)fila('cuentas','Nadie debe nada');\n  try{localStorage.setItem('divisor',JSON.stringify({gente:$('gente').value,gastos}))}catch(e){}\n}\n$('gente').onchange=pintar;\n$('add').onclick=()=>{\n  const g=gente(),c=Math.round(parseFloat($('cuanto').value)*100);\n  if(g.length<2||!(c>0)){$('aviso').textContent='Pon al menos dos personas y un importe';return}\n  gastos.push({quien:$('quien').value,que:$('que').value.trim(),c,entre:g});\n  $('que').value=$('cuanto').value=$('aviso').textContent='';pintar();\n};\n$('reset').onclick=()=>{\n  if(!seguro){seguro=true;$('reset').textContent='Toca otra vez para borrar';setTimeout(()=>{seguro=false;$('reset').textContent='Borrar todos los gastos'},3000);return}\n  gastos=[];seguro=false;$('reset').textContent='Borrar todos los gastos';pintar();\n};\npintar();\n<\/script>\n<\/body>\n<\/html>\n"], ["💡", "Capturador de ideas", "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>Capturador de ideas<\/title>\n<meta name=\"claude:search\" content=\"Cuaderno para el móvil donde guardar ideas de videojuegos. Se etiquetan como mecánica, enemigo o nivel, se filtran y se copian como texto.\">\n<style>\n:root{box-sizing:border-box;color-scheme:light;--bg:#f1ecfb;--ink:#261b47;--card:#fff;--ac:#5b35c9;--on:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\n@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#181029;--ink:#efeaff;--card:#281c44;--ac:#b9a1ff;--on:#181029}}\n:root[data-theme=dark]{color-scheme:dark;--bg:#181029;--ink:#efeaff;--card:#281c44;--ac:#b9a1ff;--on:#181029}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}\nmain{max-width:440px;margin:auto;padding:20px}\ntextarea,select,button{font:inherit;width:100%;padding:12px;margin:4px 0;border-radius:10px;border:2px solid var(--ac);background:var(--card);color:var(--ink)}\nbutton{background:var(--ac);color:var(--on);font-weight:700}\nul{list-style:none;padding:0}\nli{background:var(--card);padding:12px;margin:8px 0;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}\nli small{display:flex;justify-content:space-between;align-items:center;color:var(--ac);font-weight:700}\nli button{width:auto;margin:0;padding:2px 10px}\n<\/style>\n<\/head>\n<body>\n<main>\n<h1>Capturador de ideas<\/h1>\n<textarea id=\"idea\" rows=\"3\" placeholder=\"Un jefe que copia tus movimientos\" aria-label=\"Idea\"><\/textarea>\n<select id=\"tipo\" aria-label=\"Etiqueta\"><option>Mecánica<\/option><option>Enemigo<\/option><option>Nivel<\/option><option>Otro<\/option><\/select>\n<button id=\"add\">Guardar idea<\/button>\n<p id=\"aviso\" aria-live=\"polite\"><\/p>\n<select id=\"filtro\" aria-label=\"Filtrar\"><option value=\"\">Todas las ideas<\/option><option>Mecánica<\/option><option>Enemigo<\/option><option>Nivel<\/option><option>Otro<\/option><\/select>\n<ul id=\"lista\"><\/ul>\n<button id=\"copiar\">Copiar como texto<\/button>\n<textarea id=\"salida\" rows=\"6\" readonly hidden aria-label=\"Ideas en texto\"><\/textarea>\n<\/main>\n<script>\nconst $=id=>document.getElementById(id);\nlet ideas=[];\ntry{ideas=JSON.parse(localStorage.getItem('ideas'))||[]}catch(e){}\nconst visibles=()=>ideas.filter(i=>!$('filtro').value||i.tipo===$('filtro').value);\nfunction guardar(){try{localStorage.setItem('ideas',JSON.stringify(ideas))}catch(e){$('aviso').textContent='Este navegador no deja guardar. Copia tus ideas antes de cerrar.'}}\nfunction pintar(){\n  $('lista').replaceChildren(...visibles().map(i=>{\n    const li=document.createElement('li'),s=document.createElement('small'),b=document.createElement('button');\n    s.textContent=i.tipo;b.textContent='Borrar';\n    b.onclick=()=>{\n      if(b.textContent==='Borrar'){b.textContent='¿Seguro?';return}\n      ideas.splice(ideas.indexOf(i),1);guardar();pintar();\n    };\n    s.append(b);li.append(s,i.texto);return li;\n  }));\n  $('salida').hidden=true;\n}\n$('add').onclick=()=>{\n  const texto=$('idea').value.trim();\n  if(!texto){$('aviso').textContent='Escribe una idea primero';return}\n  ideas.unshift({texto,tipo:$('tipo').value});\n  $('idea').value='';$('aviso').textContent='Idea guardada';\n  $('filtro').value='';guardar();pintar();\n};\n$('filtro').onchange=pintar;\n$('copiar').onclick=async()=>{\n  const t=visibles().map(i=>`[${i.tipo}] ${i.texto}`).join('\\n');\n  if(!t){$('aviso').textContent='No hay ideas que copiar';return}\n  $('salida').value=t;$('salida').hidden=false;\n  try{await navigator.clipboard.writeText(t);$('aviso').textContent='Ideas copiadas'}\n  catch(e){$('salida').select();$('aviso').textContent='Mantén pulsado el texto de abajo para copiarlo'}\n};\npintar();\n<\/script>\n<\/body>\n<\/html>\n"], ["🏰", "Mazmorras", "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>Generador de mazmorras<\/title>\n<meta name=\"claude:search\" content=\"Generador de mapas de mazmorra al azar para el móvil. Juego por turnos: exploras salas, evitas trampas, recoges tesoros y luchas con ratas, esqueletos y ogros.\">\n<style>\n:root{box-sizing:border-box;color-scheme:dark;background:#1b1a24;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\nbody{margin:0;background:#1b1a24;color:#eee6d3;font-family:Georgia,serif}\nmain{max-width:440px;margin:auto;padding:16px;text-align:center;box-sizing:border-box}\ncanvas{width:100%;image-rendering:pixelated;border-radius:8px}\nbutton{width:100%;font:700 1.2rem Georgia,serif;padding:14px;border:0;border-radius:10px;background:#e8b64c;color:#1b1a24}\np b{margin:0 6px}\n.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;touch-action:manipulation}\n<\/style>\n<\/head>\n<body>\n<main>\n<h1>Generador de mazmorras<\/h1>\n<div class=\"pad\" style=\"grid-template-columns:1fr 1fr\"><button id=\"mj\">Jugar<\/button><button id=\"mv\">Solo ver<\/button><\/div>\n<p id=\"estado\" aria-live=\"polite\"><\/p>\n<canvas id=\"c\" width=\"384\" height=\"384\" aria-label=\"Mapa de la mazmorra\"><\/canvas>\n<p id=\"info\" aria-live=\"polite\"><\/p>\n<div class=\"pad\" id=\"pad\"><span><\/span><button data-d=\"0,-1\" aria-label=\"Arriba\">▲<\/button><span><\/span><button data-d=\"-1,0\" aria-label=\"Izquierda\">◀<\/button><button data-d=\"0,1\" aria-label=\"Abajo\">▼<\/button><button data-d=\"1,0\" aria-label=\"Derecha\">▶<\/button><\/div>\n<p><b style=\"color:#2fbf66\">● Tú<\/b><b style=\"color:#b98b62\">● Rata<\/b><b style=\"color:#fff\">● Esqueleto<\/b><b style=\"color:#c86bff\">● Ogro<\/b><br><b style=\"color:#6fb8ff\">■ Salida<\/b><b style=\"color:#ff6b6b\">■ Trampa<\/b><b style=\"color:#ffd23f\">■ Tesoro<\/b><\/p>\n<button id=\"b\">Empezar de nuevo<\/button>\n<\/main>\n<script>\nconst $=id=>document.getElementById(id),x=$('c').getContext('2d'),N=32,T=12;\nconst azar=(a,b)=>a+Math.floor(Math.random()*(b-a+1));\nconst TIPOS=[{n:'la rata',c:'#8a5a36',v:2,d:1},{n:'el esqueleto',c:'#ffffff',v:4,d:2},{n:'el ogro',c:'#9b30e0',v:8,d:4}];\nlet suelo,cosas,malos,yo,nivel,turno,fin,ver=false;\nconst k=(u,v)=>u+','+v;\nfunction generar(){\n  const salas=[];suelo=new Set();cosas=new Map();malos=[];\n  for(let i=0;i<300&&salas.length<9;i++){\n    const w=azar(4,8),h=azar(4,7),a=azar(1,N-w-1),b=azar(1,N-h-1);\n    if(salas.some(s=>a<=s.a+s.w&&a+w>=s.a&&b<=s.b+s.h&&b+h>=s.b))continue;\n    salas.push({a,b,w,h,cx:a+(w>>1),cy:b+(h>>1)});\n  }\n  salas.forEach((s,i)=>{\n    for(let u=s.a;u<s.a+s.w;u++)for(let v=s.b;v<s.b+s.h;v++)suelo.add(k(u,v));\n    if(!i)return;\n    let {cx,cy}=salas[i-1];\n    while(cx!==s.cx){cx+=Math.sign(s.cx-cx);suelo.add(k(cx,cy))}\n    while(cy!==s.cy){cy+=Math.sign(s.cy-cy);suelo.add(k(cx,cy))}\n  });\n  const ini=salas[0],ult=salas[salas.length-1];\n  yo.u=ini.cx;yo.v=ini.cy;cosas.set(k(ult.cx,ult.cy),'salida');\n  salas.slice(1).forEach((s,i)=>{\n    const libre=()=>{let u,v;do{u=azar(s.a,s.a+s.w-1);v=azar(s.b,s.b+s.h-1)}while(cosas.has(k(u,v))||malos.some(m=>m.u===u&&m.v===v));return [u,v]};\n    cosas.set(k(...libre()),i%2?'trampa':'tesoro');\n    const t=i%3,[u,v]=libre();malos.push({t,u,v,vida:TIPOS[t].v});\n  });\n}\nfunction pintar(){\n  x.fillStyle='#2c2a3a';x.fillRect(0,0,384,384);\n  const caja=(u,v,c)=>{x.fillStyle=c;x.fillRect(u*T,v*T,T-1,T-1)};\n  const bola=(u,v,c)=>{x.fillStyle=c;x.beginPath();x.arc(u*T+6,v*T+6,5.5,0,7);x.fill();x.strokeStyle='#111';x.stroke()};\n  suelo.forEach(p=>caja(...p.split(',').map(Number),'#cfc4a8'));\n  cosas.forEach((q,p)=>caja(...p.split(',').map(Number),{salida:'#2c7fd0',trampa:'#e0444a',tesoro:'#f2b705'}[q]));\n  malos.forEach(m=>bola(m.u,m.v,TIPOS[m.t].c));\n  if(!ver){\n    bola(yo.u,yo.v,'#2fbf66');\n    const a=yo.u*T,b=yo.v*T;x.save();x.lineWidth=3;x.strokeStyle='#111';x.beginPath();x.moveTo(a+9,b+8);x.lineTo(a+19,b-4);x.stroke();x.lineWidth=1.5;x.strokeStyle='#e8f4ff';x.stroke();x.restore();\n  }\n  $('estado').textContent=ver?'':`Nivel ${nivel} · Vida ${yo.vida} · Espada ${yo.ataque} · Oro ${yo.oro}`;\n}\nfunction herir(d){yo.vida=Math.max(0,yo.vida-d);if(!yo.vida)fin=true}\nfunction mover(dx,dy){\n  if(fin||ver)return;\n  const u=yo.u+dx,v=yo.v+dy;if(!suelo.has(k(u,v)))return;\n  let msg='';turno++;\n  const m=malos.find(m=>m.u===u&&m.v===v);\n  if(m){\n    m.vida-=yo.ataque;msg=`Golpeas a ${TIPOS[m.t].n}.`.replace('a el ','al ');\n    if(m.vida<=0){malos.splice(malos.indexOf(m),1);yo.oro+=(m.t+1)*5;msg=`Vences a ${TIPOS[m.t].n}.`.replace('a el ','al ')}\n  }else{\n    yo.u=u;yo.v=v;const q=cosas.get(k(u,v));\n    if(q==='salida'){nivel++;generar();$('info').textContent='Bajas al siguiente nivel.';pintar();return}\n    if(q==='trampa'){herir(3);msg='Pisas una trampa.';cosas.delete(k(u,v))}\n    if(q==='tesoro'){\n      const p=azar(0,2);\n      if(p===0){yo.ataque++;msg='Mejoras tu espada.'}\n      else if(p===1){yo.vida+=6;msg='Encuentras una poción.'}\n      else{yo.oro+=20;msg='Encuentras oro.'}\n      cosas.delete(k(u,v));\n    }\n  }\n  for(const e of malos){\n    const ax=yo.u-e.u,ay=yo.v-e.v,dist=Math.abs(ax)+Math.abs(ay);\n    if(dist===1){herir(TIPOS[e.t].d);msg+=` Te ataca ${TIPOS[e.t].n}.`;continue}\n    if(e.t===2&&turno%2)continue;\n    let paso;\n    if(e.t&&dist<8)paso=Math.abs(ax)>Math.abs(ay)?[Math.sign(ax),0]:[0,Math.sign(ay)];\n    else paso=[[1,0],[-1,0],[0,1],[0,-1]][azar(0,3)];\n    const a=e.u+paso[0],b=e.v+paso[1];\n    if(suelo.has(k(a,b))&&cosas.get(k(a,b))!=='salida'&&!(a===yo.u&&b===yo.v)&&!malos.some(o=>o.u===a&&o.v===b)){e.u=a;e.v=b}\n  }\n  $('info').textContent=fin?`Has caído en el nivel ${nivel} con ${yo.oro} de oro.`:msg;\n  pintar();\n}\nfunction nueva(){yo={vida:20,ataque:3,oro:0};nivel=1;turno=0;fin=false;generar();$('info').textContent=ver?'Mapa solo para mirar.':'Empiezas con tu espada. Busca tesoros y llega a la salida.';pintar()}\nfunction modo(v){ver=v;$('pad').style.display=v?'none':'';$('b').textContent=v?'Nueva mazmorra':'Empezar de nuevo';$('mj').style.opacity=v?.5:1;$('mv').style.opacity=v?1:.5;nueva()}\n$('mj').onclick=()=>modo(false);$('mv').onclick=()=>modo(true);\ndocument.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>mover(...b.dataset.d.split(',').map(Number)));\nonkeydown=e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();mover(...d)}};\n$('b').onclick=nueva;\nmodo(false);\n<\/script>\n<\/body>\n<\/html>\n"], ["🐍", "Snake con giro", "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>Snake con giro<\/title>\n<meta name=\"claude:search\" content=\"Snake para el móvil en el que cada fruta comida cambia una regla: controles invertidos, muros, bordes que matan o otra velocidad.\">\n<style>\n:root{box-sizing:border-box;color-scheme:dark;background:#14222b;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\nbody{margin:0;background:#14222b;color:#eef7f4;font-family:system-ui,sans-serif;text-align:center}\nmain{max-width:400px;margin:auto;padding:12px;box-sizing:border-box}\ncanvas{width:100%;background:#0b151b;border:3px solid #6fdcc0;box-sizing:border-box;touch-action:none}\nbutton{font:700 1.1rem system-ui,sans-serif;width:100%;padding:12px;margin:3px 0;border:0;border-radius:10px;background:#6fdcc0;color:#10262b;touch-action:manipulation}\n.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}\n<\/style>\n<\/head>\n<body>\n<main>\n<h1>Snake con giro<\/h1>\n<p id=\"info\" aria-live=\"polite\">Cada fruta cambia una regla<\/p>\n<canvas id=\"c\" width=\"320\" height=\"320\" aria-label=\"Tablero\"><\/canvas>\n<div class=\"pad\"><span><\/span><button data-d=\"0,-1\" aria-label=\"Arriba\">▲<\/button><span><\/span><button data-d=\"-1,0\" aria-label=\"Izquierda\">◀<\/button><button data-d=\"0,1\" aria-label=\"Abajo\">▼<\/button><button data-d=\"1,0\" aria-label=\"Derecha\">▶<\/button><\/div>\n<button id=\"b\">Empezar<\/button>\n<\/main>\n<script>\nconst $=id=>document.getElementById(id),azar=n=>Math.floor(Math.random()*n);\nconst x=$('c').getContext('2d'),N=16,T=20;\nlet s,d,sig,f,pts,reloj,regla,muros;\nconst libre=()=>{let p;do{p=[azar(N),azar(N)]}while([...s,...muros].some(q=>q[0]===p[0]&&q[1]===p[1]));return p};\nconst REGLAS=['Controles invertidos','Los bordes matan','Más rápido','Cámara lenta','Aparece un muro'];\nfunction pintar(){\n  x.clearRect(0,0,320,320);\n  const c=(p,col)=>{x.fillStyle=col;x.fillRect(p[0]*T+1,p[1]*T+1,T-2,T-2)};\n  muros.forEach(p=>c(p,'#8a96a0'));c(f,'#ff6b6b');s.forEach((p,i)=>c(p,i?'#6fdcc0':'#ffd23f'));\n}\nfunction ritmo(ms){clearInterval(reloj);reloj=setInterval(paso,ms)}\nfunction paso(){\n  d=sig;\n  let a=s[0][0]+d[0],b=s[0][1]+d[1];\n  const fuera=a<0||b<0||a>=N||b>=N;\n  if(!(fuera&&regla===1)){a=(a+N)%N;b=(b+N)%N}\n  const come=a===f[0]&&b===f[1];\n  if((fuera&&regla===1)||muros.some(p=>p[0]===a&&p[1]===b)||s.slice(0,come?s.length:-1).some(p=>p[0]===a&&p[1]===b)){\n    clearInterval(reloj);reloj=0;$('info').textContent=`Fin. Frutas: ${pts}`;return}\n  s.unshift([a,b]);\n  if(come){\n    pts++;regla=azar(5);if(regla===4)muros.push(libre());\n    f=libre();ritmo(regla===2?120:regla===3?300:200);\n    $('info').textContent=`Frutas: ${pts}. Regla: ${REGLAS[regla]}`;\n  }else s.pop();\n  pintar();\n}\nfunction girar(a,b){\n  if(!reloj)return;\n  if(regla===0){a=-a;b=-b}\n  if(a!==-d[0]||b!==-d[1])sig=[a,b];\n}\nfunction nueva(){s=[[8,8],[7,8],[6,8]];d=sig=[1,0];muros=[];pts=0;regla=-1;f=libre();$('info').textContent='Cada fruta cambia una regla';pintar();ritmo(200)}\ndocument.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=()=>girar(...b.dataset.d.split(',').map(Number)));\nonkeydown=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();girar(...k)}};\n$('b').onclick=nueva;\ns=[[8,8]];muros=[];f=[11,8];pintar();\n<\/script>\n<\/body>\n<\/html>\n"], ["🃏", "Duelo de cartas", "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>Duelo de cartas<\/title>\n<meta name=\"claude:search\" content=\"Juego de cartas rápido contra un bot en el móvil. Se usan ataques, escudos, curaciones y trucos hasta dejar al rival sin vida.\">\n<style>\n:root{box-sizing:border-box;color-scheme:dark;background:#14222b;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\nbody{margin:0;background:#14222b;color:#eef7f4;font-family:system-ui,sans-serif;text-align:center}\nmain{max-width:400px;margin:auto;padding:12px;box-sizing:border-box}\ncanvas{width:100%;background:#0b151b;border:3px solid #6fdcc0;box-sizing:border-box;touch-action:none}\nbutton{font:700 1.1rem system-ui,sans-serif;width:100%;padding:12px;margin:3px 0;border:0;border-radius:10px;background:#6fdcc0;color:#10262b;touch-action:manipulation}\n.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}\n<\/style>\n<\/head>\n<body>\n<main>\n<h1>Duelo de cartas<\/h1>\n<h2 id=\"bot\"><\/h2><p id=\"info\" aria-live=\"polite\"><\/p><h2 id=\"yo\"><\/h2><div id=\"mano\"><\/div>\n<button id=\"b\" style=\"background:#ffd23f\">Nueva partida<\/button>\n<\/main>\n<script>\nconst $=id=>document.getElementById(id),azar=n=>Math.floor(Math.random()*n);\nconst CARTAS=[['Ataque','quita 4'],['Ataque','quita 4'],['Escudo','para un ataque'],['Curación','recupera 4'],['Doble','próximo golpe x2'],['Robo','quita una carta']];\nlet yo,bot,fin;\nconst carta=()=>azar(CARTAS.length);\nconst jugador=()=>({vida:20,mano:[carta(),carta(),carta()],escudo:false,doble:false});\nfunction usar(a,b,i){\n  const n=CARTAS[a.mano.splice(i,1)[0]][0];\n  if(n==='Ataque'){const dano=a.doble?8:4;a.doble=false;if(b.escudo){b.escudo=false;return 'Ataque bloqueado'}b.vida=Math.max(0,b.vida-dano);return `Ataque de ${dano}`}\n  if(n==='Escudo')a.escudo=true;\n  if(n==='Curación')a.vida=Math.min(20,a.vida+4);\n  if(n==='Doble')a.doble=true;\n  if(n==='Robo'&&b.mano.length)a.mano.push(...b.mano.splice(azar(b.mano.length),1));\n  return n;\n}\nconst ficha=(n,p)=>`${n}: ${p.vida} de vida${p.escudo?', con escudo':''}${p.doble?', golpe doble':''}`;\nfunction pintar(msg){\n  $('bot').textContent=ficha('Bot',bot);$('yo').textContent=ficha('Tú',yo);$('info').textContent=msg;\n  $('mano').replaceChildren(...(fin?[]:yo.mano).map((c,i)=>{const b=document.createElement('button');b.textContent=`${CARTAS[c][0]}: ${CARTAS[c][1]}`;b.onclick=()=>turno(i);return b}));\n}\nfunction turno(i){\n  let msg='Tú: '+usar(yo,bot,i)+'. ';\n  if(bot.vida){\n    bot.mano.push(carta());\n    const q=n=>bot.mano.findIndex(c=>CARTAS[c][0]===n);\n    let j=[bot.vida<=12?q('Curación'):-1,yo.vida<=8?q('Ataque'):-1,bot.escudo?-1:q('Escudo'),q('Doble'),q('Ataque')].find(v=>v>=0);\n    if(j===undefined)j=azar(bot.mano.length);\n    msg+='Bot: '+usar(bot,yo,j)+'.';\n  }\n  if(!bot.vida){fin=true;msg='Has ganado el duelo.'}\n  else if(!yo.vida){fin=true;msg='Ha ganado el bot.'}\n  else yo.mano.push(carta());\n  pintar(msg);\n}\nfunction nueva(){yo=jugador();bot=jugador();yo.mano.push(carta());fin=false;pintar('Elige una carta')}\n$('b').onclick=nueva;\nnueva();\n<\/script>\n<\/body>\n<\/html>\n"]];
+function ver(n){secciones.forEach((s,i)=>s.hidden=i!==n);
+  const x=EXTRA[n-secciones.length];$('extra').hidden=!x;
+  const m=$('marco').cloneNode();m.srcdoc=x?x[2]:'';$('marco').replaceWith(m);[...$('nav').children].forEach((b,i)=>b.ariaCurrent=i===n)}
+['🛒','✅','🍅','🎣','👾','⏳','🐷','❓','💸','👥','📏','🎬','🏃','💣','🔤','✂️'].forEach((e,i)=>{const b=boton(e,()=>ver(i));b.ariaLabel=secciones[i].querySelector('h1').textContent;$('nav').append(b)});
+EXTRA.forEach((x,i)=>{const b=boton(x[0],()=>ver(secciones.length+i));b.ariaLabel=x[1];$('nav').append(b)});
+
+function lista(clave,entrada,add,cont,texto,tocar,nuevo){
+  let datos=leer(clave,[]);
+  const pintar=()=>{
+    guardar(clave,datos);
+    $(cont).replaceChildren(...datos.map((d,i)=>{
+      const f=document.createElement('div');f.className='fila';
+      f.append(boton(texto(d),()=>{tocar(d);pintar()},'item'),boton('✕',()=>{datos.splice(i,1);pintar()}));
+      return f;
+    }));
+  };
+  $(add).onclick=()=>{const n=$(entrada).value.trim();if(n){datos.push(nuevo(n));$(entrada).value='';pintar()}};
+  pintar();
+}
+lista('compra','ci','ca','cl',d=>(d.ok?'☑ ':'☐ ')+d.n,d=>d.ok=!d.ok,n=>({n}));
+const dia=atras=>{const f=new Date();f.setDate(f.getDate()-atras);return f.toDateString()};
+const racha=d=>{let i=d.dias.includes(dia(0))?0:1,r=0;while(d.dias.includes(dia(i++)))r++;return r};
+lista('habitos','hi','ha','hl',d=>`${d.dias.includes(dia(0))?'☑':'☐'} ${d.n} · 🔥 ${racha(d)}`,
+  d=>{const h=dia(0);d.dias=d.dias.includes(h)?d.dias.filter(x=>x!==h):[...d.dias,h]},n=>({n,dias:[]}));
+
+let sesiones=leer('sesiones',0),final=0,tic;
+const mascota=()=>{$('mas').textContent=['🥚','🐣','🐥','🐔','🦅','🐉'][Math.min(5,Math.floor(sesiones/2))];$('ses').textContent=`Sesiones completadas: ${sesiones}`};
+function parar(){clearInterval(tic);final=0;$('reloj').textContent='25:00';$('pb').textContent='Empezar'}
+$('pb').onclick=()=>{
+  if(final){parar();return}
+  final=Date.now()+25*60000;$('pb').textContent='Cancelar';
+  tic=setInterval(()=>{
+    const s=Math.max(0,Math.round((final-Date.now())/1000));
+    $('reloj').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    if(!s){sesiones++;guardar('sesiones',sesiones);mascota();parar()}
+  },500);
+};
+mascota();
+
+const PECES='Sardina,Boquerón,Trucha,Carpa,Lubina,Dorada,Salmón,Bacalao,Merluza,Caballa,Lenguado,Rodaballo,Pez payaso,Pez globo,Anguila,Bagre,Lucio,Atún,Mero,Pez volador,Raya,Pez espada,Pez luna,Tiburón,Pez dorado legendario'.split(',');
+let peces=leer('peces25',[]),estado=0,espera;
+const coleccion=()=>$('col').textContent=`Colección ${peces.length}/${PECES.length}: ${peces.join(', ')}`;
+function fin(msg,icono){estado=0;clearTimeout(espera);$('pm').textContent=msg;$('agua').textContent=icono;$('pe').textContent='Lanzar la caña'}
+$('pe').onclick=()=>{
+  if(estado===0){
+    estado=1;$('pm').textContent='Espera…';$('agua').textContent='🎣';$('pe').textContent='¡Tirar!';
+    espera=setTimeout(()=>{estado=2;$('agua').textContent='❗';$('pm').textContent='¡Ha picado!';
+      espera=setTimeout(()=>fin('Se ha escapado.','🌊'),900)},1500+azar(3500));
+  }else if(estado===1)fin('Demasiado pronto.','🌊');
+  else{const p=PECES[Math.floor(PECES.length*Math.random()**1.6)],nuevo=!peces.includes(p);if(nuevo){peces.push(p);guardar('peces25',peces);coleccion()}fin(`¡${p}!${nuevo?' Es nuevo.':''}`,'🐟')}
+};
+coleccion();
+
+let primera=null,bloqueo=false,pares=0,intentos=0,pausa;
+function memoria(){
+  clearTimeout(pausa);primera=null;bloqueo=false;pares=intentos=0;$('mm').textContent='Encuentra las 8 parejas.';
+  const m=['👾','👻','👹','🤖','👽','🧟','🐲','🧛'],mazo=[...m,...m];
+  for(let i=mazo.length-1;i>0;i--){const j=azar(i+1);[mazo[i],mazo[j]]=[mazo[j],mazo[i]]}
+  $('cartas').replaceChildren(...mazo.map(e=>{
+    const b=boton('?',()=>{
+      if(bloqueo||b.textContent!=='?')return;
+      b.textContent=e;
+      if(!primera){primera=b;return}
+      intentos++;
+      const a=primera;primera=null;
+      if(a.textContent===e){pares++;$('mm').textContent=pares===8?`¡Completado en ${intentos} intentos!`:`Parejas: ${pares}`}
+      else{bloqueo=true;pausa=setTimeout(()=>{a.textContent=b.textContent='?';bloqueo=false},800)}
+    });
+    return b;
+  }));
+}
+$('mn').onclick=memoria;
+memoria();
+let cuentas=leer('cuentas',[]);
+function atras(){
+  const h=new Date(),hoy=Date.UTC(h.getFullYear(),h.getMonth(),h.getDate());
+  $('al').replaceChildren(...cuentas.map((c,i)=>{
+    const d=Math.round((Date.parse(c.f)-hoy)/864e5),f=document.createElement('div');f.className='fila';
+    const p=document.createElement('p');p.textContent=`${c.n}: ${d>1?'faltan '+d+' días':d===1?'es mañana':d===0?'¡es hoy!':'ya pasó'}`;
+    f.append(p,boton('✕',()=>{cuentas.splice(i,1);guardar('cuentas',cuentas);atras()}));return f;
+  }));
+}
+$('aa').onclick=()=>{const n=$('an').value.trim(),f=$('af').value;if(!n||!f)return;cuentas.push({n,f});guardar('cuentas',cuentas);$('an').value=$('af').value='';atras()};
+atras();
+let hucha=leer('hucha',{n:'',p:'',c:0});
+const eu=c=>(c/100).toFixed(2).replace('.',',')+' €';
+function cerdo(){
+  const meta=Math.round(hucha.p*100)||0;
+  $('mb').value=meta?Math.min(1,hucha.c/meta):0;
+  $('mt').textContent=!meta?`Llevas ${eu(hucha.c)}. Pon el precio.`:hucha.c>=meta?`¡Ya puedes comprar ${hucha.n||'tu objetivo'}!`:`Llevas ${eu(hucha.c)}. Te faltan ${eu(meta-hucha.c)}.`;
+  guardar('hucha',hucha);
+}
+$('mn2').value=hucha.n;$('mp').value=hucha.p;
+$('mn2').oninput=()=>{hucha.n=$('mn2').value;cerdo()};
+$('mp').oninput=()=>{hucha.p=$('mp').value;cerdo()};
+const mueve=signo=>{const v=Math.round($('mc').value*100);if(v>0){hucha.c=Math.max(0,hucha.c+signo*v);$('mc').value='';cerdo()}};
+$('ms').onclick=()=>mueve(1);$('mr').onclick=()=>mueve(-1);
+cerdo();
+const PREG=`¿Qué estudio creó Minecraft?|Mojang|Valve|Epic
+¿Cómo se llama el hermano de Mario?|Luigi|Wario|Toad
+¿Quién protagoniza The Legend of Zelda?|Link|Zelda|Ganon
+¿Dónde nació Tetris?|Unión Soviética|Japón|Estados Unidos
+¿Qué empresa creó a Sonic?|Sega|Nintendo|Capcom
+¿Quién fabricó la PSP?|Sony|Sega|Microsoft
+¿Quién desarrolló Fallout: New Vegas?|Obsidian|Bethesda|BioWare
+¿Qué lenguaje propio usa Godot?|GDScript|Lua|Swift
+¿Quién desarrolló Elden Ring?|FromSoftware|Capcom|Square Enix
+¿Qué estudio creó Hollow Knight?|Team Cherry|Supergiant|Moon Studios
+¿Quién creó Papers, Please?|Lucas Pope|Toby Fox|Eric Barone
+¿Qué Pokémon es el número 25?|Pikachu|Eevee|Charmander
+¿Quién desarrolló Baldur's Gate 3?|Larian|Obsidian|CD Projekt
+¿En qué año salió Astro Bot?|2024|2022|2023
+¿En qué año salió Hollow Knight: Silksong?|2025|2023|2024`.split('\n').map(l=>l.split('|'));
+const mezcla=a=>{for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let cola,aciertos,hechas;
+function trivia(){
+  $('to').replaceChildren();
+  if(!cola.length){$('tq').textContent=`Terminado: ${aciertos} de ${hechas} aciertos.`;$('to').append(boton('Jugar otra vez',empezar));return}
+  const [q,...o]=cola.pop(),bien=o[0];$('tq').textContent=q;
+  mezcla(o).forEach(r=>$('to').append(boton(r,()=>{hechas++;if(r===bien){aciertos++;$('tm').textContent='¡Correcto!'}else $('tm').textContent='Era '+bien+'.';trivia()})));
+}
+function empezar(){cola=mezcla([...PREG]);aciertos=hechas=0;$('tm').textContent='';trivia()}
+empezar();
+let misg=leer('misgastos',[]);
+function gastos(){
+  const mes=new Date().toISOString().slice(0,7);
+  $('gt').textContent='Este mes: '+eu(misg.filter(g=>g.f===mes).reduce((t,g)=>t+g.c,0));
+  $('gl').replaceChildren(...misg.map((g,i)=>{
+    const f=document.createElement('div');f.className='fila';
+    const p=document.createElement('p');p.textContent=`${g.q}: ${eu(g.c)} (${g.f})`;
+    f.append(p,boton('✕',()=>{misg.splice(i,1);guardar('misgastos',misg);gastos()}));return f;
+  }));
+}
+$('ga').onclick=()=>{
+  const c=Math.round($('gc').value*100);if(!(c>0))return;
+  misg.unshift({q:$('gq').value.trim()||'Gasto',c,f:new Date().toISOString().slice(0,7)});
+  guardar('misgastos',misg);$('gq').value=$('gc').value='';gastos();
+};
+gastos();
+{$('s-b').onclick=()=>{const n=$('s-n').value.split('\n').map(x=>x.trim()).filter(Boolean),e=Math.floor($('s-e').value);
+if(e<2||n.length<e){$('s-r').textContent='Faltan nombres o equipos.';return}
+for(let i=n.length-1;i>0;i--){const j=azar(i+1);[n[i],n[j]]=[n[j],n[i]]}
+$('s-r').textContent=Array.from({length:e},(_,i)=>`Equipo ${i+1}: ${n.filter((_,k)=>k%e===i).join(', ')}`).join('\n')}}
+{const T=[['Km a millas',v=>v*.621371],['Millas a km',v=>v/.621371],['Kg a libras',v=>v*2.20462],['Libras a kg',v=>v/2.20462],['Cm a pulgadas',v=>v/2.54],['Pulgadas a cm',v=>v*2.54],['°C a °F',v=>v*9/5+32],['°F a °C',v=>(v-32)*5/9],['Euros a dólares',(v,c)=>v*c],['Dólares a euros',(v,c)=>v/c]];
+T.forEach((t,i)=>$('c-t').add(new Option(t[0],i)));$('c-c').value=leer('cambio','');
+const calc=()=>{const i=+$('c-t').value,v=$('c-v').value,c=+$('c-c').value;$('c-c').hidden=i<8;guardar('cambio',$('c-c').value);
+$('c-r').textContent=v===''?'':i>7&&!(c>0)?'Pon el cambio de hoy':String(Math.round(T[i][1](+v,c)*100)/100).replace('.',',')};
+['c-t','c-v','c-c'].forEach(id=>$(id).oninput=calc);calc()}
+{let d=leer('pelis',[]);const pinta=()=>{guardar('pelis',d);$('p-l').replaceChildren(...d.map((p,i)=>{const f=document.createElement('div');f.className='fila';
+f.append(boton(`${p.n}: ${p.nota?'vista '+'★'.repeat(p.nota):'pendiente'}`,()=>{p.nota=(p.nota+1)%6;pinta()},'item'),boton('✕',()=>{d.splice(i,1);pinta()}));return f}))};
+$('p-a').onclick=()=>{const n=$('p-n').value.trim();if(n){d.push({n,nota:0});$('p-n').value='';pinta()}};pinta()}
+{const c=$('r-c'),x=c.getContext('2d');let y=0,vy=0,o=320,pts=0,on=false,rec=leer('record',0),t=0;
+const paso=ahora=>{if(!on)return;if(!c.offsetParent){on=false;$('r-p').textContent='Pausado. Pulsa para empezar.';return}
+const k=Math.min(3,(ahora-t)/16.7)||1;t=ahora;vy-=.7*k;y=Math.max(0,y+vy*k);o-=(4+pts*.15)*k;
+if(o<-20){o=320+azar(160);pts++}
+x.clearRect(0,0,320,160);x.fillStyle='#ffc857';x.fillRect(40,130-y,20,20);x.fillStyle='#ff6f61';x.fillRect(o,122,16,28);
+$('r-p').textContent=`Puntos: ${pts} · Récord: ${rec}`;
+if(o<60&&o+16>40&&y<26){on=false;rec=Math.max(rec,pts);guardar('record',rec);$('r-p').textContent=`Chocaste. Puntos: ${pts} · Récord: ${rec}`;return}
+requestAnimationFrame(paso)};
+const salta=()=>{if(!on){on=true;y=vy=pts=0;o=320;t=performance.now();requestAnimationFrame(paso)}else if(!y)vy=11};
+c.onpointerdown=$('r-b').onpointerdown=salta}
+{let m,v,banderas=false,fin,puesto;const g=$('b-g');
+const vec=i=>{const r=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const f=Math.floor(i/9)+a,k=i%9+b;if((a||b)&&f>=0&&f<9&&k>=0&&k<9)r.push(f*9+k)}return r};
+const num=i=>vec(i).filter(j=>m.has(j)).length;
+const abre=i=>{if(v[i])return;v[i]=1;const b=g.children[i],n=num(i);b.textContent=n||'';b.style.background='#cfd8f0';if(!n)vec(i).forEach(abre)};
+const toca=i=>{const b=g.children[i];if(fin||v[i])return;
+if(banderas){b.textContent=b.textContent?'':'🚩';return}if(b.textContent)return;
+if(!puesto){while(m.size<10){const j=azar(81);if(j!==i)m.add(j)}puesto=true}
+if(m.has(i)){fin=true;m.forEach(j=>g.children[j].textContent='💣');$('b-p').textContent='¡Boom! Has perdido.';return}
+abre(i);if(v.filter(Boolean).length===71){fin=true;$('b-p').textContent='¡Has ganado!'}};
+const modo=()=>$('b-f').textContent=banderas?'Modo: poner 🚩':'Modo: descubrir';
+const nuevo=()=>{m=new Set();v=Array(81).fill(0);fin=puesto=false;$('b-p').textContent='10 minas';
+g.replaceChildren(...v.map((_,i)=>{const b=boton('',()=>toca(i));b.style.cssText='padding:0;margin:0;height:36px;border-radius:4px';return b}))};
+$('b-f').onclick=()=>{banderas=!banderas;modo()};$('b-n').onclick=nuevo;modo();nuevo()}
+{const P='MARIO ZELDA TETRIS POKEMON MINECRAFT SONIC KRATOS PIKACHU FORTNITE HALO DOOM PACMAN KIRBY SAMUS PORTAL FALLOUT SKYRIM DONKEY LUIGI METROID'.split(' ');let w,u,f;
+const pinta=()=>{const ok=[...w].every(l=>u.has(l));$('a-f').textContent=f>=6?'Has perdido. Era '+w:ok?'¡Has ganado!':`Videojuegos · Fallos: ${f} de 6`;
+$('a-w').textContent=[...w].map(l=>u.has(l)?l:'_').join(' ');if(f>=6||ok)[...$('a-l').children].forEach(b=>b.disabled=true)};
+const nuevo=()=>{w=P[azar(P.length)];u=new Set();f=0;$('a-l').replaceChildren(...[...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'].map(l=>{const b=boton(l,()=>{b.disabled=true;u.add(l);if(!w.includes(l))f++;pinta()});b.style.padding='10px 0';return b}));pinta()};
+$('a-n').onclick=nuevo;nuevo()}
+{const O=['✊','✋','✌️'],N=['Piedra','Papel','Tijera'];let t=0,b=0;
+N.forEach((n,i)=>$('j-o').append(boton(`${O[i]} ${n}`,()=>{const r=azar(3),d=(i-r+3)%3;if(d===1)t++;if(d===2)b++;$('j-v').textContent=O[r];$('j-m').textContent=`${['Empate','Ganas','Pierdes'][d]}. Tú ${t}, máquina ${b}`})))}
+ver(0);
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
